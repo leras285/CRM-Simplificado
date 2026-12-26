@@ -1,10 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { revokeTicketAccess, updateTicketStatus } from "@/app/actions";
+import { revokeTicketAccess } from "@/app/actions";
 import { requireAdmin } from "@/lib/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { formatLaborMinutes, ticketStatusLabel, TICKET_STATUSES } from "@/lib/tickets";
+import { formatLaborMinutes, ticketStatusLabel } from "@/lib/tickets";
+import TicketStatusForm from "@/components/ticket-status-form";
+import TechnicianLinkManager from "@/components/technician-link-manager";
 
 export default async function AdminTicketPage({
   params,
@@ -53,7 +55,7 @@ export default async function AdminTicketPage({
 
   return (
     <div className="page-content">
-      <Link className="back-link" href="/">← Volver a tickets</Link>
+      <Link className="back-link" href="/admin?section=tickets">← Volver a tickets</Link>
       <section className="panel">
         <div className="page-heading">
           <div>
@@ -61,7 +63,14 @@ export default async function AdminTicketPage({
             <h1>{ticket.title}</h1>
             <p className="muted">{ticket.customer_name} · {company?.name ?? "—"}</p>
           </div>
-          <span className={`status status-${ticket.status}`}>{ticketStatusLabel(ticket.status)}</span>
+          <div className="ticket-heading-status">
+            <span className={`status status-${ticket.status}`}>{ticketStatusLabel(ticket.status)}</span>
+            <TicketStatusForm
+              key={ticket.status}
+              status={ticket.status}
+              ticketId={ticket.id}
+            />
+          </div>
         </div>
         <div className="ticket-summary">
           <div><span>Cliente</span><strong>{ticket.customer_name}</strong></div>
@@ -114,25 +123,20 @@ export default async function AdminTicketPage({
               )}
             </div>
           </>
-        ) : <p className="empty-state">El técnico todavía no ha enviado la actuación. El enlace se encuentra en el borrador de correo que se genera al crear el ticket.</p>}
-      </section>
-
-      <section className="panel">
-        <h2>Gestionar estado</h2>
-        <form action={updateTicketStatus} className="form-grid">
-          <input name="ticket_id" type="hidden" value={ticket.id} />
-          <label>
-            Estado del ticket
-            <select defaultValue={ticket.status} name="status">
-              {TICKET_STATUSES.map((item) => (
-                <option key={item.value} value={item.value}>{item.label}</option>
-              ))}
-            </select>
-          </label>
-          <div className="form-span-two">
-            <button className="button button-primary" type="submit">Guardar estado</button>
+        ) : null}
+        {!action?.first_submitted_at && (
+          <div className="technician-access">
+            <p className="empty-state">
+              {hasSavedDraft
+                ? "El técnico ha guardado un borrador, pero todavía no ha enviado la actuación."
+                : "El técnico todavía no ha enviado la actuación."}
+            </p>
+            <TechnicianLinkManager
+              isRevoked={Boolean(ticket.access_revoked_at)}
+              ticketId={ticket.id}
+            />
           </div>
-        </form>
+        )}
       </section>
 
       <section className="panel danger-panel">

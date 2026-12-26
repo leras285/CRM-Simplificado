@@ -1,7 +1,12 @@
 import AdminWorkspace from "@/components/admin-workspace";
 import { requireAdmin } from "@/lib/auth";
 
-export default async function AdminPage() {
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ section?: string }>;
+}) {
+  const { section } = await searchParams;
   const { supabase } = await requireAdmin();
   const [companiesResult, ticketsResult, actionsResult] = await Promise.all([
     supabase
@@ -42,6 +47,10 @@ export default async function AdminPage() {
   }));
 
   return (
-    <AdminWorkspace companies={companies} tickets={tickets} />
+    <AdminWorkspace
+      companies={companies}
+      initialSection={section === "tickets" ? "tickets" : "create"}
+      tickets={tickets}
+    />
   );
 }

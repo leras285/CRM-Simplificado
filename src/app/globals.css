@@ -47,6 +47,17 @@ a { color: inherit; }
 .dashboard { width: min(1120px, calc(100% - 32px)); margin: 38px auto 80px; }
 .page-content { display: grid; gap: 22px; }
 .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 4px; }
+.ticket-heading-status { display: flex; align-items: center; gap: 8px; }
+.ticket-status-form { display: grid; justify-items: start; gap: 5px; }
+.ticket-status-form select {
+  width: auto;
+  min-width: 112px;
+  min-height: 28px;
+  padding: 5px 24px 5px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
 h1, h2, h3, p { margin-top: 0; }
 h1 { margin-bottom: 8px; font-size: clamp(26px, 4vw, 36px); letter-spacing: -.035em; }
 h2 { margin-bottom: 0; font-size: 21px; letter-spacing: -.02em; }
@@ -158,11 +169,11 @@ small { color: var(--muted); font-size: 11px; font-weight: 400; }
 .ticket-reference { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .06em; }
 .ticket-row-meta { display: grid; justify-items: end; gap: 8px; white-space: nowrap; font-size: 11px; }
 .status { display: inline-flex; padding: 6px 10px; border-radius: 99px; color: #3d6652; background: var(--green-pale); font-size: 11px; font-weight: 700; }
-.status-open { color: #57677b; background: #edf1f6; }
-.status-in_progress { color: #936117; background: #fff3df; }
-.status-closed { color: #386c4d; background: #e7f4e9; }
-.status-invoiced { color: #805a1b; background: #fff3df; }
-.status-paid { color: #235d48; background: #dcefe3; }
+.status-open { color: #24538a; background: #e8f1ff; }
+.status-in_progress { color: #855400; background: #fff1d2; }
+.status-closed { color: #46556b; background: #e9edf3; }
+.status-invoiced { color: #6b3fa0; background: #f2eaff; }
+.status-paid { color: #226344; background: #e1f3e7; }
 .empty-state { margin: 0; padding: 18px 0; color: var(--muted); font-size: 13px; }
 .company-manager { display: grid; gap: 30px; }
 .company-create-card { padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfb; }
@@ -213,6 +224,9 @@ small { color: var(--muted); font-size: 11px; font-weight: 400; }
 .evidence-grid img { width: 100%; height: 120px; border: 1px solid var(--line); border-radius: 8px; object-fit: cover; }
 .danger-panel { border-color: #eed1ce; }
 .danger-panel h2 { margin-bottom: 9px; }
+.technician-access { display: grid; gap: 12px; }
+.technician-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+.technician-link .form-success { grid-column: 1 / -1; }
 
 @media (max-width: 680px) {
   input, textarea, select { font-size: 16px; }

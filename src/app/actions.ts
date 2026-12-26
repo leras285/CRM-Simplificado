@@ -21,6 +21,17 @@ export type TicketCreateState = ActionState & {
   emailTo: string | null;
   emailSubject: string | null;
   emailBody: string | null;
+  technicianUrl: string | null;
+};
+
+export type TechnicianLinkState = {
+  error: string | null;
+  url: string | null;
+};
+
+export type TicketStatusState = {
+  error: string | null;
+  status: string;
 };
 
 const emptyActionState: ActionState = { error: null, message: null };
@@ -31,6 +42,7 @@ const emptyTicketState: TicketCreateState = {
   emailTo: null,
   emailSubject: null,
   emailBody: null,
+  technicianUrl: null,
 };
 
 function value(formData: FormData, name: string) {
@@ -248,6 +260,7 @@ export async function createTicket(
     emailTo: companyResult.data.email,
     emailSubject: subject,
     emailBody: body,
+    technicianUrl: actionUrl,
     message: "Ticket creado. Revisa el borrador y pulsa Enviar en tu correo.",
   };
 }
@@ -470,14 +483,21 @@ export async function savePublicAction(
   };
 }
 
-export async function updateTicketStatus(formData: FormData) {
+export async function updateTicketStatus(
+  previousState: TicketStatusState,
+  formData: FormData,
+): Promise<TicketStatusState> {
   const { supabase } = await requireAdmin();
   const ticketId = value(formData, "ticket_id");
   const requestedStatus = value(formData, "status");
   const status = TICKET_STATUSES.find((item) => item.value === requestedStatus);
 
-  if (!ticketId) throw new Error("No se indicó el ticket.");
-  if (!status) throw new Error("Selecciona un estado válido.");
+  if (!ticketId) {
+    return { ...previousState, error: "No se indicó el ticket." };
+  }
+  if (!status) {
+    return { ...previousState, error: "Selecciona un estado válido." };
+  }
 
   const { data, error } = await supabase
     .from("tickets")
@@ -486,11 +506,22 @@ export async function updateTicketStatus(formData: FormData) {
     .select("id")
     .maybeSingle();
 
-  if (error) throw new Error(`No se pudo actualizar el estado: ${error.message}`);
-  if (!data) throw new Error("No se encontró el ticket para actualizar su estado.");
+  if (error) {
+    return {
+      ...previousState,
+      error: `No se pudo actualizar el estado: ${error.message}`,
+    };
+  }
+  if (!data) {
+    return {
+      ...previousState,
+      error: "No se encontró el ticket para actualizar su estado.",
+    };
+  }
 
   revalidatePath("/admin");
   revalidatePath(`/admin/tickets/${ticketId}`);
+  return { status: status.value, error: null };
 }
 
 export async function revokeTicketAccess(formData: FormData) {
@@ -506,4 +537,63 @@ export async function revokeTicketAccess(formData: FormData) {
   if (error) throw new Error(`No se pudo revocar el enlace: ${error.message}`);
   revalidatePath("/admin");
   revalidatePath(`/admin/tickets/${ticketId}`);
+}
+
+export async function generateTechnicianLink(
+  _previousState: TechnicianLinkState,
+  formData: FormData,
+): Promise<TechnicianLinkState> {
+  const { supabase } = await requireAdmin();
+  const ticketId = value(formData, "ticket_id");
+  if (!ticketId) {
+    return { error: "No se indicó el ticket.", url: null };
+  }
+
+  const appUrl = process.env.APP_URL;
+  if (!appUrl) {
+    return { error: "Configura APP_URL antes de generar enlaces.", url: null };
+  }
+  let baseUrl: URL;
+  try {
+    baseUrl = new URL(appUrl);
+  } catch {
+    return { error: "La configuración APP_URL no es una URL válida.", url: null };
+  }
+  if (
+    !["http:", "https:"].includes(baseUrl.protocol) ||
+    baseUrl.username ||
+    baseUrl.password ||
+    (process.env.NODE_ENV === "production" && baseUrl.protocol !== "https:")
+  ) {
+    return {
+      error: "APP_URL debe ser una dirección web HTTP o HTTPS válida.",
+      url: null,
+    };
+  }
+
+  const token = randomBytes(32).toString("base64url");
+  const { data, error } = await supabase
+    .from("tickets")
+    .update({
+      access_token_hash: hashAccessToken(token),
+      access_revoked_at: null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", ticketId)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    return { error: `No se pudo generar el enlace: ${error.message}`, url: null };
+  }
+  if (!data) {
+    return { error: "No se encontró el ticket para generar el enlace.", url: null };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath(`/admin/tickets/${ticketId}`);
+  return {
+    error: null,
+    url: new URL(`/tecnico/${token}`, baseUrl).toString(),
+  };
 }

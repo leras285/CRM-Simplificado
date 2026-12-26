@@ -45,10 +45,12 @@ sesión. El correo se envía manualmente desde el gestor de correo del usuario.
 ## Enlace del técnico
 
 El enlace contiene un token aleatorio de alta entropía; en la base de datos solo
-se guarda su hash. El enlace puede reutilizarse para guardar un borrador y
-continuar después. Tras el primer envío, horas y kilómetros quedan bloqueados;
-los demás campos se pueden corregir durante 48 horas. La administración puede
-revocar el enlace. Los archivos adjuntos se guardan en un bucket privado.
+se guarda su hash. Si se necesita volver a compartir el acceso, la administración
+puede generar un enlace nuevo; esto invalida el anterior. El enlace puede
+reutilizarse para guardar un borrador y continuar después. Tras el primer envío,
+horas y kilómetros quedan bloqueados; los demás campos se pueden corregir
+durante 48 horas. La administración puede revocar el enlace. Los archivos
+adjuntos se guardan en un bucket privado.
 Los tickets comienzan abiertos; al guardar un borrador pasan a en curso y al
 enviar la actuación se cierran. La administración puede marcarlos como
 facturados o cobrados desde su ficha.

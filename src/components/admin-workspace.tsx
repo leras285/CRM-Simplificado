@@ -27,8 +27,10 @@ type AdminTicket = {
 
 export default function AdminWorkspace({
   companies,
+  initialSection,
   tickets,
 }: {
+  initialSection: SectionId;
   companies: {
     id: string;
     name: string;
@@ -40,7 +42,7 @@ export default function AdminWorkspace({
   }[];
   tickets: AdminTicket[];
 }) {
-  const [activeSection, setActiveSection] = useState<SectionId>("create");
+  const [activeSection, setActiveSection] = useState<SectionId>(initialSection);
 
   return (
     <div className="page-content">

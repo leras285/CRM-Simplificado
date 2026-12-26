@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { createTicket, type TicketCreateState } from "@/app/actions";
+import CopyTechnicianLink from "@/components/copy-technician-link";
 
 const initialState: TicketCreateState = {
   error: null,
@@ -11,6 +12,7 @@ const initialState: TicketCreateState = {
   emailTo: null,
   emailSubject: null,
   emailBody: null,
+  technicianUrl: null,
 };
 
 export default function TicketCreateForm({
@@ -83,6 +85,14 @@ export default function TicketCreateForm({
                 <a className="button button-secondary" href={state.mailto}>
                   Abrir borrador de correo
                 </a>
+                {state.technicianUrl && (
+                  <div className="technician-access">
+                    <p className="muted">
+                      Enlace privado del técnico:
+                    </p>
+                    <CopyTechnicianLink url={state.technicianUrl} />
+                  </div>
+                )}
                 <label>
                   Texto del correo (por si el gestor no abre el borrador)
                   <textarea readOnly rows={8} value={state.emailBody ?? ""} />
